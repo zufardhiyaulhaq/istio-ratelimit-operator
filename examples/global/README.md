@@ -58,7 +58,7 @@ It's support single, sentinel, or clustered Redis. `spec.backend.redis.url` is v
 #### Limit units
 `spec.limit.unit` in `GlobalRateLimit` accepts `second`, `minute`, `hour`, `day`, `week`, `month` or `year`, in any case.
 
-By default the ratelimit service counts `week` and `month` windows from the Unix epoch: a week resets every Thursday at 00:00 UTC, and a month is a fixed 30 days that doesn't line up with calendar months. `spec.window` in `RateLimitService` changes both:
+By default the ratelimit service counts `week`, `month` and `year` windows from the Unix epoch: a week resets every Thursday at 00:00 UTC, a month is a fixed 30 days that doesn't line up with calendar months, and a year is a fixed 365 days whose boundary drifts through the calendar because leap days aren't counted. `spec.window` in `RateLimitService` changes all three:
 
 ```
 apiVersion: ratelimit.zufardhiyaulhaq.com/v1alpha1
@@ -72,13 +72,18 @@ spec:
     calendarMonth: true
     # week limits reset on Monday 00:00 UTC
     weekResetDay: Monday
+    # year limits reset on April 1st 00:00 UTC (a fiscal year ending March 31)
+    calendarYear: true
+    yearStartMonth: April
   backend:
     redis:
       type: "single"
       url: "172.30.0.13:6379"
 ```
 
-Changing either setting on a running service moves the window boundary, so the counters of the current week or month start again.
+`yearStartMonth` takes an English month name in any case and defaults to `January`, which gives the calendar year. It only takes effect when `calendarYear` is `true`.
+
+Changing any of these settings on a running service moves the window boundary, so the counters of the current week, month or year start again.
 
 ## Gateway
 To setup rate limit in Gateway, the first thing you need to do is to make sure the gateway is aware of external rate limit service, you can create `GlobalRateLimitConfig` object to enable that:

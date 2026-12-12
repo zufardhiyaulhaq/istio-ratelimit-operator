@@ -397,6 +397,14 @@ func (n *EnvBuilder) BuildWindowEnv() map[string]string {
 		data["WEEK_RATE_LIMIT_RESET_DAY"] = window.WeekResetDay
 	}
 
+	if window.CalendarYear != nil {
+		data["USE_CALENDAR_YEAR_RATE_LIMIT"] = strconv.FormatBool(*window.CalendarYear)
+	}
+
+	if window.YearStartMonth != "" {
+		data["YEAR_RATE_LIMIT_START_MONTH"] = window.YearStartMonth
+	}
+
 	return data
 }
 

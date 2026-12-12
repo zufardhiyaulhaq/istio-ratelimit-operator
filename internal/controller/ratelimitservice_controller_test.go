@@ -23,7 +23,7 @@ func deploymentSpecWith(container corev1.Container) appsv1.DeploymentSpec {
 func TestCheckDeploymentSpecDiff(t *testing.T) {
 	base := corev1.Container{
 		Name:  "ratelimit",
-		Image: "envoyproxy/ratelimit:3dfe2f9a",
+		Image: "envoyproxy/ratelimit:372004f3",
 		Ports: []corev1.ContainerPort{{Name: "http", ContainerPort: 8080, Protocol: corev1.ProtocolTCP}},
 		Env:   []corev1.EnvVar{{Name: "RUNTIME_ROOT", Value: "/data/ratelimit/"}},
 	}
