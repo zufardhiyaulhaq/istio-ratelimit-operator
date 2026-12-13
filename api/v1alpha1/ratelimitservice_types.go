@@ -208,6 +208,19 @@ type RateLimitServiceSpec_Window struct {
 	// WEEK_RATE_LIMIT_RESET_DAY in spec.environment.
 	// +kubebuilder:validation:Pattern=`^(?i)(sunday|monday|tuesday|wednesday|thursday|friday|saturday)$`
 	WeekResetDay string `json:"weekResetDay,omitempty"`
+	// CalendarYear makes year limits reset at 00:00 UTC on the 1st of
+	// YearStartMonth instead of every 365 days counted from the Unix epoch.
+	// Turning it on moves the reset time of existing year limits. When set,
+	// true or false, it overrides USE_CALENDAR_YEAR_RATE_LIMIT in
+	// spec.environment.
+	CalendarYear *bool `json:"calendarYear,omitempty"`
+	// YearStartMonth is the month calendar-aligned year limits start on, for
+	// example April for a fiscal year that ends on March 31. Case-insensitive.
+	// The ratelimit service default is January. It only takes effect when
+	// calendarYear is true. When set, it overrides YEAR_RATE_LIMIT_START_MONTH
+	// in spec.environment.
+	// +kubebuilder:validation:Pattern=`^(?i)(january|february|march|april|may|june|july|august|september|october|november|december)$`
+	YearStartMonth string `json:"yearStartMonth,omitempty"`
 }
 
 type RateLimitServiceSpec_ResponseHeaders struct {

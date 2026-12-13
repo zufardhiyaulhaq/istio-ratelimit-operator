@@ -888,6 +888,39 @@ func TestEnvBuilder_BuildWindowEnv(t *testing.T) {
 				"WEEK_RATE_LIMIT_RESET_DAY":     "sunday",
 			},
 		},
+		{
+			name:   "calendar year",
+			window: &v1alpha1.RateLimitServiceSpec_Window{CalendarYear: swag.Bool(true)},
+			want:   map[string]string{"USE_CALENDAR_YEAR_RATE_LIMIT": "true"},
+		},
+		{
+			name:   "calendar year explicitly off",
+			window: &v1alpha1.RateLimitServiceSpec_Window{CalendarYear: swag.Bool(false)},
+			want:   map[string]string{"USE_CALENDAR_YEAR_RATE_LIMIT": "false"},
+		},
+		{
+			name:   "calendar year with start month",
+			window: &v1alpha1.RateLimitServiceSpec_Window{CalendarYear: swag.Bool(true), YearStartMonth: "April"},
+			want: map[string]string{
+				"USE_CALENDAR_YEAR_RATE_LIMIT": "true",
+				"YEAR_RATE_LIMIT_START_MONTH":  "April",
+			},
+		},
+		{
+			name: "all window settings",
+			window: &v1alpha1.RateLimitServiceSpec_Window{
+				CalendarMonth:  swag.Bool(true),
+				WeekResetDay:   "Monday",
+				CalendarYear:   swag.Bool(true),
+				YearStartMonth: "july",
+			},
+			want: map[string]string{
+				"USE_CALENDAR_MONTH_RATE_LIMIT": "true",
+				"WEEK_RATE_LIMIT_RESET_DAY":     "Monday",
+				"USE_CALENDAR_YEAR_RATE_LIMIT":  "true",
+				"YEAR_RATE_LIMIT_START_MONTH":   "july",
+			},
+		},
 	}
 
 	for _, tt := range tests {
@@ -908,6 +941,12 @@ func TestEnvBuilder_BuildWindowEnv(t *testing.T) {
 			if tt.window == nil || tt.window.WeekResetDay == "" {
 				assert.NotContains(t, env, "WEEK_RATE_LIMIT_RESET_DAY")
 			}
+			if tt.window == nil || tt.window.CalendarYear == nil {
+				assert.NotContains(t, env, "USE_CALENDAR_YEAR_RATE_LIMIT")
+			}
+			if tt.window == nil || tt.window.YearStartMonth == "" {
+				assert.NotContains(t, env, "YEAR_RATE_LIMIT_START_MONTH")
+			}
 		})
 	}
 }
@@ -916,13 +955,17 @@ func TestEnvBuilder_BuildWindowEnv_OverridesEnvironment(t *testing.T) {
 	environment := map[string]string{
 		"WEEK_RATE_LIMIT_RESET_DAY":     "Friday",
 		"USE_CALENDAR_MONTH_RATE_LIMIT": "true",
+		"USE_CALENDAR_YEAR_RATE_LIMIT":  "true",
+		"YEAR_RATE_LIMIT_START_MONTH":   "January",
 	}
 	builder := service.NewEnvBuilder().SetRateLimitService(v1alpha1.RateLimitService{
 		Spec: v1alpha1.RateLimitServiceSpec{
 			Environment: &environment,
 			Window: &v1alpha1.RateLimitServiceSpec_Window{
-				CalendarMonth: swag.Bool(false),
-				WeekResetDay:  "Monday",
+				CalendarMonth:  swag.Bool(false),
+				WeekResetDay:   "Monday",
+				CalendarYear:   swag.Bool(false),
+				YearStartMonth: "April",
 			},
 		},
 	})
@@ -931,4 +974,6 @@ func TestEnvBuilder_BuildWindowEnv_OverridesEnvironment(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "Monday", env["WEEK_RATE_LIMIT_RESET_DAY"])
 	assert.Equal(t, "false", env["USE_CALENDAR_MONTH_RATE_LIMIT"])
+	assert.Equal(t, "false", env["USE_CALENDAR_YEAR_RATE_LIMIT"])
+	assert.Equal(t, "April", env["YEAR_RATE_LIMIT_START_MONTH"])
 }

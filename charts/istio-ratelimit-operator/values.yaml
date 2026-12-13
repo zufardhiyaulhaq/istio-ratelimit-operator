@@ -16,7 +16,7 @@ resources:
 
 settings:
   ratelimitservice:
-    image: envoyproxy/ratelimit:3dfe2f9a
+    image: envoyproxy/ratelimit:372004f3
   statsdExporter:
     image: prom/statsd-exporter:v0.26.1
 

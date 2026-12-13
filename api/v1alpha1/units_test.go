@@ -114,3 +114,14 @@ func TestWeekResetDayPattern(t *testing.T) {
 		assert.False(t, pattern.MatchString(day), "should reject %q", day)
 	}
 }
+
+func TestYearStartMonthPattern(t *testing.T) {
+	pattern := crdPattern(t, "ratelimit.zufardhiyaulhaq.com_ratelimitservices.yaml", "spec", "window", "yearStartMonth")
+
+	for _, month := range []string{"January", "february", "MARCH", "April", "may", "June", "july", "August", "September", "october", "November", "DECEMBER"} {
+		assert.True(t, pattern.MatchString(month), "should accept %q", month)
+	}
+	for _, month := range []string{"", "Jan", "Sept", "4", "Smarch", "April "} {
+		assert.False(t, pattern.MatchString(month), "should reject %q", month)
+	}
+}
